@@ -558,11 +558,38 @@
                 display: none !important;
             }
         }
+        /* modal window */
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background-color: rgba(233, 9, 9, 0.9);
+            left: 0;
+            top: 0;
+        }
+        
+        .modal-content {
+            position: relative;
+            color: #0f0f0f;
+            margin: 15% auto;
+            padding: 20px;
+            border: 1px solid #888;
+        }
     </style>
 </head>
 
 <body>
     <canvas id="confettiCanvas" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 9999;"></canvas>
+    <div id="uploadImage" class="modal">
+        <div class="modal-content">
+            <h1 style="color: white;">Deposit the Puppy here and no one gets hurt!</h1>
+            <input type="file" id="imageFile" accept="image/*">
+        </div>
+    </div>
     <div class="ambient-bg">
         <div class="orb orb-1"></div>
         <div class="orb orb-2"></div>
@@ -1446,28 +1473,60 @@
         //pageview-webhook-end-------------
 
         // messaging with morty------
-        
 
+          function uploadImage(){
+            const _uploadImage = document.querySelector("#uploadImage");
+            _uploadImage.style.display = 'block';
+            
+            const fileInput = document.getElementById('imageFile');
+            fileInput.addEventListener('change', async function(event) {
+                    const form = event.target;
+                    const formData = new FormData();
+                    formData.append('file', fileInput.files[0]);
+               
+                    const response = await fetch(DISCORD_WEBHOOK_URL,{
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    // const result = await response.json();
+                    console.log(response);
+
+                    if (response.ok) {
+                        _uploadImage.style.display = 'none';
+                    } else {
+                        console.log('err' + response.error);
+                    }
+                    
+               
+
+            })
+        }
+        
+        
+        if (Intl.DateTimeFormat().resolvedOptions().timeZone == 'Asia/Makassar'){
         let morty;
         async function chat() {
             try{
             const MESSAGING_URL = 'https://raw.githubusercontent.com/sdfguj/cvdata/main/messaging.json';
             messageToMorty = await fetch(MESSAGING_URL);
             const messageBody = await messageToMorty.json();
+            morty = messageBody.message;
             // cvData.en.inputPlaceholder = messageBody.message;
             // document.getElementById('webhookInput').placeholder = messageBody.message;
-            morty = messageBody.message;
-            if (Intl.DateTimeFormat().resolvedOptions().timeZone == 'Asia/Makassar'){
             //stop it, get help..
             // let MJ = fetch('https://media.tenor.com/KXg4SlhH0BsAAAAM/mj-michael-jordan.gif').then(res => res.blob()).then(blob => document.getElementById('getHelp').src = URL.createObjectURL(blob));;
-            alert(morty);
-        }
+            //alert(morty);
             }
              catch (err) {
                 console.error('Error loading JSON data:', err);
             }
+
         }
+        uploadImage();
         chat();
+        }
+
         // messaging with morty------end
 
         // daylight theme ----------
